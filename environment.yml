@@ -1,0 +1,34 @@
+# MORODER server environment (Linux x86_64). Create with:
+#   mamba env create -f environment.yml   (or conda env create -f environment.yml)
+#   conda activate moroder && python -m ipykernel install --user --name moroder
+name: moroder
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - fastp>=0.23
+  - fastqc
+  - multiqc
+  - salmon>=1.10
+  - star>=2.7.10
+  - subread>=2.0.3          # featureCounts (--countReadPairs)
+  - samtools>=1.17
+  - bcftools>=1.17
+  - somalier
+  - pandas>=2.1
+  - numpy
+  - scipy
+  - statsmodels>=0.14
+  - matplotlib
+  - pyarrow
+  - pyyaml
+  - requests
+  - openpyxl
+  - xlrd
+  - nbformat
+  - ipykernel
+  - pip
+  - pip:
+      - pydeseq2==0.5.4     # version used for the smoke test (formula designs, apeGLM shrinkage)
+      - gseapy>=1.1

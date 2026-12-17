@@ -1,0 +1,16 @@
+/work/
+/results/
+/refs/
+/logs/
+/inputs/zenodo_cgi/
+__pycache__/
+.ipynb_checkpoints/
+*.log
+
+/inputs/*
+!/inputs/ctc_dataset_runs.csv.xz
+*_executed.ipynb
+*.fastq*
+*.bam
+*.vcf*
+.env

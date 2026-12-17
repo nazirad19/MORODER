@@ -1,0 +1,70 @@
+# MORODER pipeline configuration (protocol v1.0, 21 Nov 2026)
+# Edit project_dir and the thread/job counts for your server, then run notebooks 00 -> 11 in order.
+
+project_dir: .                # '.' = the folder the notebooks run from (holds this file, moroder_utils.py, inputs/); or an absolute path
+dry_run: false                # true = print shell commands (first 3 items per step) instead of running
+seed: 20261121
+
+runs_csv: inputs/ctc_dataset_runs.csv
+table7_csv: inputs/newcomer_supp_table7_serial_ctc_counts.csv
+zenodo_variant_dir: inputs/zenodo_cgi      # breast.tsv, PDAC.tsv, NSCLC.tsv, colorectal.tsv, control.tsv (top-level files)
+download_subset: null                      # list of SRR accessions to download only those (testing); null = all
+
+include_series: [GSE109761, GSE180097, GSE295441, GSE144495, GSE111065, GSE135992]
+series_origin_filter:
+  GSE111065: ["cell line"]    # its CTC libraries duplicate GSE109761 (protocol section 0)
+
+# libraries also quantified from read 1 cropped to crop_len bp (cross-study analyses, protocol 3.3)
+crop_sets:
+  - {series: GSE109761, origin: patient}
+  - {series: GSE144495, origin: patient}
+  - {series: GSE180097, origin: patient}
+  - {series: GSE295441, origin: patient}
+crop_len: 50
+
+# libraries aligned to the genome with STAR (identity, variants, featureCounts sensitivity; protocol 3.5)
+star_sets:
+  - {series: GSE109761, origin: patient}
+  - {series: GSE180097, origin: patient}
+  - {series: GSE295441, origin: patient}
+
+dirs:
+  fastq: work/fastq
+  trim: work/trim
+  crop: work/crop
+  salmon: work/salmon
+  star: work/star
+  refs: refs
+  matrices: work/matrices
+  results: results
+  figures: results/figures
+  logs: logs
+
+jobs: {download: 6, trim: 8, salmon: 4, star: 2}
+fastqc: true                 # FastQC on raw reads (fastp also reports QC)
+trim: {threads: 4, quality: 20, min_len: 25}
+gencode: {human: 46, mouse: M35}           # both correspond to Ensembl 112
+salmon: {threads: 8, kmer: 31, decoys: full}    # decoys: full (genome decoys, ~40+ GB RAM to build) | none
+star: {threads: 12, sjdb_overhang: 100}
+somalier_sites: https://github.com/brentp/somalier/files/3412456/sites.hg38.vcf.gz   # linked from the somalier README
+
+qc:
+  min_assigned_reads: 50000
+  min_detected_genes: 1000
+  min_map_rate: 20           # percent
+  mad_k: 3
+  epithelial_ref_quantile: 0.99   # CTC identity: epithelial fraction above this quantile of purified reference blood-cell libraries
+
+contamination: {marker_n: 50, marker_min_cpm: 50, marker_min_lfc: 3, exclusion_min_cpm: 50, exclusion_min_lfc: 5}
+
+de:
+  min_count: 10
+  min_frac: 0.5
+  n_pseudo_draws: 100        # primary analysis (protocol 5.1)
+  n_sens_draws: 20           # each sensitivity analysis
+  min_singles: 2
+  n_cpus: 8
+
+gsea:
+  libraries: [GO_Biological_Process_2023, Reactome_2022, MSigDB_Hallmark_2020]   # Enrichr names (needs internet) or .gmt paths
+  permutations: 1000
