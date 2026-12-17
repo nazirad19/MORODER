@@ -13,31 +13,54 @@ Can a change in circulating tumour cells be detected while patients are alive? W
 
 This package accompanies the December 2026 report on circulating tumour cell (CTC) clusters and counts near death. The final expression analyses use notebooks 15 through 18. The older protocol, ORIGINAL_README.md and notebooks 07-10, 13 and 14/14b describe earlier analyses. Running them alone gives different results.
 
-## Working environment and inputs
+## Run with Snakemake
+
+Use [Snakemake](SNAKEMAKE.md) to schedule the notebooks or follow the [manual instructions](#manual-execution-and-expected-results) to inspect each step in Jupyter. The workflow uses the same analysis code. We added it after the original project analyses.
+
+### Set up the environment
 
 Use a Linux x86-64 machine and run notebooks from this directory. Allow approximately 204 GB for raw data, at least as much for cleaned reads, and additional space for the genome indexes, alignments and intermediate files. The decoy-aware Salmon index needs about 40 GB RAM. Check storage and thread counts in config.yaml before running.
 
 ```bash
 git clone https://github.com/nazirad19/MORODER.git
 cd MORODER
-xz -dk inputs/ctc_dataset_runs.csv.xz
 conda env create -f environment.yml
 conda activate moroder
-python -m pip install jupyterlab nbconvert
-python -m ipykernel install --user --name moroder
-jupyter lab
+python -m pip install 'snakemake==9.27.2'
 ```
 
-- inputs/ctc_dataset_runs.csv contains the run inventory. The project filters it to six series and excludes repeated libraries from GSE111065. Obtain reads through the download notebook. If the five missing GSE295441 runs are absent from ENA, retrieve their corresponding SRA FASTQ files at the manifest paths and verify the SRA read totals.
+### Choose what to run
+
+| Target | Inputs | Preview without launching jobs |
+| --- | --- | --- |
+| `counts` | [Local Table 7 extract](#preparing-the-clinical-input) only | `snakemake -n --cores 1 counts` |
+| `expression` | Run inventory, five Zenodo files and reference data | `snakemake -n --cores 1 expression` |
+| `all` | Both sets of inputs | `snakemake -n --cores 1 all` |
+
+Prepare the inputs for your chosen target before previewing it. Remove `-n` to execute. For example, `snakemake --cores 1 counts` runs the clinical analysis without downloading sequencing reads. The scheduler runs one notebook at a time. Individual tools still use the thread counts in `config.yaml`.
+
+We verified the manifest and reproduced the clinical count comparisons with this workflow. The complete 14-stage graph passed a dry run with placeholder variant files. The sequencing and survival stages still need an end-to-end run. See the [workflow guide](SNAKEMAKE.md) for checkpoints, recovery and data requirements.
+
+### Data sources
+
+- Run `xz -dk inputs/ctc_dataset_runs.csv.xz` to unpack the sequencing run inventory. The project filters it to six series and excludes repeated libraries from GSE111065. Obtain reads through the download notebook. If the five missing GSE295441 runs are absent from ENA, retrieve their corresponding SRA FASTQ files at the manifest paths and verify the SRA read totals.
 - inputs/newcomer_supp_table7_serial_ctc_counts.csv is a local input. Download Supplementary Table 7 from Newcomer et al., Nature Medicine (2025), https://doi.org/10.1038/s41591-025-03966-3. Prepare it with the instructions below. Patient measurements and variant files stay outside version control.
 - For notebook 06 fetch the top-level breast.tsv, PDAC.tsv, NSCLC.tsv, colorectal.tsv and control.tsv from https://doi.org/10.5281/zenodo.15829402 into inputs/zenodo_cgi/. Donor variant tables are excluded from this distribution. Do not use the similarly named subdirectories.
-- For pathway tests allow access to Enrichr or place the exact MSigDB_Hallmark_2020, Reactome_2022 and GO_Cellular_Component_2023 files as <collection>.gmt in refs/genesets/. Notebook 18 queries cBioPortal and caches results under work/cbioportal/. Preserve reference files, cohort snapshots and package versions when repeating the study.
+- For pathway tests allow access to Enrichr or place the exact MSigDB_Hallmark_2020, Reactome_2022 and GO_Cellular_Component_2023 files as `<collection>.gmt` in refs/genesets/. Notebook 18 queries cBioPortal and caches results under work/cbioportal/. Preserve reference files, cohort snapshots and package versions when repeating the study.
 
 ## Preparing the clinical input
 
 For the count analysis you can skip the sequencing downloads. From the project root, run `python prepare_table7.py /path/to/table7.xlsx` in the environment above. The script accepts an Excel sheet or a CSV with the published column headings, one row per visit. It looks for the Patient, Cohort and Visit header row. For a workbook with several sheets, pass `--sheet "Sheet name"` if necessary. If the source uses a multirow heading, flatten it to the names in `prepare_table7.py` first. Retain original patient codes, visit numbers, Post-Mortem labels, zero counts and missing values. Leave dates out. Check the expected 48 living visits from 21 cancer patients, 21 cancer autopsies, nine living control visits and ten control autopsies. The source has an unmeasured final visit for one cancer patient. This matters for the paired test.
 
-## Execution order
+## Manual execution and expected results
+
+To run interactively, use the same Conda environment. You can skip installing Snakemake for this route.
+
+```bash
+python -m pip install jupyterlab nbconvert
+python -m ipykernel install --user --name moroder
+jupyter lab
+```
 
 Run each listed notebook top to bottom with the moroder kernel. Use a fresh output directory and leave dry_run false for an analysis. For example, this command runs the setup notebook.
 

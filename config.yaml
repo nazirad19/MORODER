@@ -1,5 +1,5 @@
 # MORODER pipeline configuration (protocol v1.0, 21 Nov 2026)
-# Edit project_dir and the thread/job counts for your server, then run notebooks 00 -> 11 in order.
+# Set thread and job counts for your server. See README.md for Snakemake targets and manual order.
 
 project_dir: .                # '.' = the folder the notebooks run from (holds this file, moroder_utils.py, inputs/); or an absolute path
 dry_run: false                # true = print shell commands (first 3 items per step) instead of running
