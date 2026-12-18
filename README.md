@@ -1,5 +1,8 @@
 # MORODER
 
+**Anel Umirbaeva and Nazira Dunbayeva**  
+Both authors contributed equally to this project.
+
 **CBIO 7102 · Circulating tumour cell clusters and the timing of changes near death**
 
 Can a change in circulating tumour cells be detected while patients are alive? We compared single cells with clusters, checked the expression signals in xenografts, and separated changes between living visits from differences at autopsy. A separate survival analysis tests gene scores in tumour tissue.
