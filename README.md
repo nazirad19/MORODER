@@ -1,6 +1,6 @@
 # MORODER
 
-**Anel Umirbaeva and Nazira Dunbayeva**  
+**Nazira Dunbayeva and Anel Umirbaeva**  
 Both authors contributed equally to this project.
 
 **CBIO 7102 · Circulating tumour cell clusters and the timing of changes near death**
